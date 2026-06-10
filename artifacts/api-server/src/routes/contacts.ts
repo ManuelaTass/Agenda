@@ -127,6 +127,53 @@ router.patch("/contacts/:id", async (req, res) => {
   });
 });
 
+router.get("/contacts/export", async (req, res) => {
+  const contacts = await db
+    .select()
+    .from(contactsTable)
+    .orderBy(contactsTable.id);
+
+  const lines: string[] = [];
+  lines.push("-- Exportação da Agenda Telefônica");
+  lines.push(`-- Gerado em: ${new Date().toLocaleString("pt-BR")}`);
+  lines.push("");
+  lines.push("CREATE TABLE IF NOT EXISTS contacts (");
+  lines.push("  id SERIAL PRIMARY KEY,");
+  lines.push("  nome TEXT NOT NULL,");
+  lines.push("  telefone TEXT NOT NULL,");
+  lines.push("  email TEXT NOT NULL,");
+  lines.push("  created_at TIMESTAMP DEFAULT NOW() NOT NULL");
+  lines.push(");");
+  lines.push("");
+
+  if (contacts.length > 0) {
+    lines.push("INSERT INTO contacts (id, nome, telefone, email, created_at) VALUES");
+    const rows = contacts.map((c, i) => {
+      const nome = c.nome.replace(/'/g, "''");
+      const telefone = c.telefone.replace(/'/g, "''");
+      const email = c.email.replace(/'/g, "''");
+      const createdAt = c.createdAt.toISOString();
+      const comma = i < contacts.length - 1 ? "," : ";";
+      return `  (${c.id}, '${nome}', '${telefone}', '${email}', '${createdAt}')${comma}`;
+    });
+    lines.push(...rows);
+    lines.push("");
+    const maxId = Math.max(...contacts.map((c) => c.id));
+    lines.push(`SELECT setval('contacts_id_seq', ${maxId});`);
+  } else {
+    lines.push("-- Nenhum contato cadastrado.");
+  }
+
+  const sql = lines.join("\n");
+
+  res.setHeader("Content-Type", "application/sql");
+  res.setHeader(
+    "Content-Disposition",
+    'attachment; filename="agenda_telefonica.sql"',
+  );
+  return res.send(sql);
+});
+
 router.delete("/contacts/:id", async (req, res) => {
   const parsed = DeleteContactParams.safeParse({ id: Number(req.params.id) });
   if (!parsed.success) {

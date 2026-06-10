@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { ContactForm } from "@/components/contact-form";
 import { ContactDetail } from "@/components/contact-detail";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Search, Plus, Users, Clock, Loader2, BookOpen } from "lucide-react";
+import { Search, Plus, Users, Clock, Loader2, BookOpen, Download } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
 
 export default function Home() {
@@ -35,6 +35,17 @@ export default function Home() {
             </h1>
           </div>
 
+          <div className="flex items-center gap-2">
+            <a
+              data-testid="button-exportar-sql"
+              href="/api/contacts/export"
+              download="agenda_telefonica.sql"
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-full border border-border/60 bg-card text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors shadow-sm"
+            >
+              <Download className="w-4 h-4" />
+              <span className="hidden sm:inline">Exportar .sql</span>
+            </a>
+
           <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
             <DialogTrigger asChild>
               <Button data-testid="button-novo-contato" className="gap-2 shadow-sm rounded-full px-5">
@@ -51,6 +62,7 @@ export default function Home() {
               </div>
             </DialogContent>
           </Dialog>
+          </div>
         </div>
       </header>
 
