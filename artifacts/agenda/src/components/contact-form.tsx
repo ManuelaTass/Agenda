@@ -11,9 +11,9 @@ import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
 
 const formSchema = z.object({
-  nome: z.string().min(1, "Name is required"),
-  telefone: z.string().min(1, "Phone is required"),
-  email: z.string().email("Invalid email").or(z.literal("")).optional(),
+  nome: z.string().min(1, "Nome é obrigatório"),
+  telefone: z.string().min(1, "Telefone é obrigatório"),
+  email: z.string().email("E-mail inválido").or(z.literal("")).optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -65,12 +65,12 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
             queryClient.invalidateQueries({ queryKey: getListContactsQueryKey() });
             queryClient.invalidateQueries({ queryKey: getGetContactStatsQueryKey() });
             queryClient.setQueryData(getGetContactQueryKey(contactId), updatedContact);
-            
-            toast({ title: "Contact updated" });
+
+            toast({ title: "Contato atualizado" });
             onSuccess?.();
           },
           onError: () => {
-            toast({ title: "Failed to update contact", variant: "destructive" });
+            toast({ title: "Erro ao atualizar contato", variant: "destructive" });
           },
         }
       );
@@ -81,12 +81,12 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
           onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: getListContactsQueryKey() });
             queryClient.invalidateQueries({ queryKey: getGetContactStatsQueryKey() });
-            
-            toast({ title: "Contact added" });
+
+            toast({ title: "Contato adicionado" });
             onSuccess?.();
           },
           onError: () => {
-            toast({ title: "Failed to add contact", variant: "destructive" });
+            toast({ title: "Erro ao adicionar contato", variant: "destructive" });
           },
         }
       );
@@ -103,23 +103,23 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
           name="nome"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Name</FormLabel>
+              <FormLabel>Nome</FormLabel>
               <FormControl>
-                <Input placeholder="Jane Doe" {...field} />
+                <Input data-testid="input-nome" placeholder="Maria Silva" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        
+
         <FormField
           control={form.control}
           name="telefone"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Phone</FormLabel>
+              <FormLabel>Telefone</FormLabel>
               <FormControl>
-                <Input placeholder="(555) 123-4567" type="tel" {...field} />
+                <Input data-testid="input-telefone" placeholder="(11) 99999-0000" type="tel" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -131,9 +131,9 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email (Optional)</FormLabel>
+              <FormLabel>E-mail (Opcional)</FormLabel>
               <FormControl>
-                <Input placeholder="jane@example.com" type="email" {...field} />
+                <Input data-testid="input-email" placeholder="maria@exemplo.com" type="email" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -142,12 +142,12 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
 
         <div className="flex justify-end gap-3 pt-4 border-t border-border">
           {onCancel && (
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isPending}>
-              Cancel
+            <Button data-testid="button-cancelar" type="button" variant="outline" onClick={onCancel} disabled={isPending}>
+              Cancelar
             </Button>
           )}
-          <Button type="submit" disabled={isPending} className="min-w-24">
-            {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : isEditing ? "Save" : "Add Contact"}
+          <Button data-testid="button-salvar" type="submit" disabled={isPending} className="min-w-24">
+            {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : isEditing ? "Salvar" : "Adicionar"}
           </Button>
         </div>
       </form>

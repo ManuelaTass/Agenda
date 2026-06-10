@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ContactForm } from "./contact-form";
 import { Loader2, Mail, Phone, Calendar, Trash2, Edit2 } from "lucide-react";
 import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 import {
   AlertDialog,
@@ -44,11 +45,11 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getListContactsQueryKey() });
           queryClient.invalidateQueries({ queryKey: getGetContactStatsQueryKey() });
-          toast({ title: "Contact deleted" });
+          toast({ title: "Contato excluído" });
           onClose?.();
         },
         onError: () => {
-          toast({ title: "Failed to delete contact", variant: "destructive" });
+          toast({ title: "Erro ao excluir contato", variant: "destructive" });
         },
       }
     );
@@ -65,7 +66,7 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
   if (error || !contact) {
     return (
       <div className="text-center py-8 text-destructive">
-        <p>Failed to load contact.</p>
+        <p>Erro ao carregar o contato.</p>
       </div>
     );
   }
@@ -74,8 +75,8 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
     return (
       <div className="animate-in fade-in zoom-in-95 duration-200">
         <div className="mb-6">
-          <h2 className="text-2xl font-serif font-semibold">Edit Contact</h2>
-          <p className="text-muted-foreground text-sm">Update the details for {contact.nome}.</p>
+          <h2 className="text-2xl font-serif font-semibold">Editar Contato</h2>
+          <p className="text-muted-foreground text-sm">Atualize as informações de {contact.nome}.</p>
         </div>
         <ContactForm
           contactId={contact.id}
@@ -111,38 +112,39 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
             </h2>
             <p className="text-muted-foreground flex items-center gap-1.5 mt-1 text-sm">
               <Calendar className="w-3.5 h-3.5" />
-              Added {format(new Date(contact.createdAt), "MMM d, yyyy")}
+              Adicionado em {format(new Date(contact.createdAt), "d 'de' MMMM 'de' yyyy", { locale: ptBR })}
             </p>
           </div>
         </div>
-        
+
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={() => setIsEditing(true)}>
+          <Button data-testid="button-editar" variant="outline" size="icon" onClick={() => setIsEditing(true)}>
             <Edit2 className="w-4 h-4" />
-            <span className="sr-only">Edit</span>
+            <span className="sr-only">Editar</span>
           </Button>
 
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="outline" size="icon" className="text-destructive hover:text-destructive">
+              <Button data-testid="button-excluir" variant="outline" size="icon" className="text-destructive hover:text-destructive">
                 <Trash2 className="w-4 h-4" />
-                <span className="sr-only">Delete</span>
+                <span className="sr-only">Excluir</span>
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete Contact?</AlertDialogTitle>
+                <AlertDialogTitle>Excluir Contato?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This will permanently delete {contact.nome} from your address book. This action cannot be undone.
+                  Isso vai excluir permanentemente {contact.nome} da sua agenda. Essa ação não pode ser desfeita.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction 
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogAction
+                  data-testid="button-confirmar-exclusao"
                   onClick={handleDelete}
                   className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 >
-                  {deleteContact.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Delete"}
+                  {deleteContact.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Excluir"}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -156,7 +158,7 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
             <Phone className="w-4 h-4 text-secondary-foreground" />
           </div>
           <div>
-            <p className="text-sm font-medium text-muted-foreground mb-1">Phone Number</p>
+            <p className="text-sm font-medium text-muted-foreground mb-1">Telefone</p>
             <p className="text-lg font-medium tracking-wide">
               <a href={`tel:${contact.telefone}`} className="hover:text-primary transition-colors hover:underline underline-offset-4">
                 {contact.telefone}
@@ -172,7 +174,7 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
             <Mail className="w-4 h-4 text-secondary-foreground" />
           </div>
           <div>
-            <p className="text-sm font-medium text-muted-foreground mb-1">Email Address</p>
+            <p className="text-sm font-medium text-muted-foreground mb-1">E-mail</p>
             {contact.email ? (
               <p className="text-lg font-medium">
                 <a href={`mailto:${contact.email}`} className="hover:text-primary transition-colors hover:underline underline-offset-4">
@@ -180,7 +182,7 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
                 </a>
               </p>
             ) : (
-              <p className="text-lg italic text-muted-foreground">No email provided</p>
+              <p className="text-lg italic text-muted-foreground">E-mail não informado</p>
             )}
           </div>
         </div>
