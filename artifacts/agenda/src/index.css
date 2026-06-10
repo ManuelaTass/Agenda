@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
 
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -69,28 +69,28 @@
 }
 
 :root {
-  --background: 45 29% 97%;
-  --foreground: 15 3% 17%;
+  --background: 210 33% 99%;
+  --foreground: 220 20% 15%;
   --card: 0 0% 100%;
-  --card-foreground: 15 3% 17%;
+  --card-foreground: 220 20% 15%;
   --popover: 0 0% 100%;
-  --popover-foreground: 15 3% 17%;
-  --primary: 14 66% 54%;
-  --primary-foreground: 45 29% 97%;
-  --secondary: 40 18% 89%;
-  --secondary-foreground: 15 3% 17%;
-  --muted: 42 11% 80%;
-  --muted-foreground: 15 3% 40%;
-  --accent: 40 18% 89%;
-  --accent-foreground: 15 3% 17%;
+  --popover-foreground: 220 20% 15%;
+  --primary: 180 100% 25%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 20% 95%;
+  --secondary-foreground: 220 20% 15%;
+  --muted: 210 10% 90%;
+  --muted-foreground: 220 10% 40%;
+  --accent: 210 20% 95%;
+  --accent-foreground: 220 20% 15%;
   --destructive: 0 84% 60%;
-  --destructive-foreground: 45 29% 97%;
-  --border: 43 17% 88%;
-  --input: 43 17% 88%;
-  --ring: 14 66% 54%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 210 15% 90%;
+  --input: 210 15% 90%;
+  --ring: 180 100% 25%;
 
-  --app-font-sans: 'Outfit', sans-serif;
-  --app-font-serif: 'Lora', serif;
+  --app-font-sans: 'Plus Jakarta Sans', sans-serif;
+  --app-font-serif: 'Cormorant Garamond', serif;
   --app-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   --radius: 0.75rem;
 
@@ -98,10 +98,10 @@
   --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
 
-  --chart-1: 14 66% 54%;
-  --chart-2: 45 29% 60%;
-  --chart-3: 15 3% 40%;
-  --chart-4: 42 11% 50%;
+  --chart-1: 180 100% 25%;
+  --chart-2: 210 20% 60%;
+  --chart-3: 220 20% 40%;
+  --chart-4: 210 10% 50%;
   --chart-5: 0 84% 60%;
 
   --button-outline: rgba(0,0,0, .10);
@@ -123,25 +123,25 @@
 }
 
 .dark {
-  --background: 20 10% 10%;
-  --foreground: 45 20% 90%;
-  --card: 20 10% 12%;
-  --card-foreground: 45 20% 90%;
-  --popover: 20 10% 12%;
-  --popover-foreground: 45 20% 90%;
-  --primary: 14 66% 54%;
-  --primary-foreground: 45 29% 97%;
-  --secondary: 20 8% 20%;
-  --secondary-foreground: 45 20% 90%;
-  --muted: 20 8% 25%;
-  --muted-foreground: 45 10% 60%;
-  --accent: 20 8% 20%;
-  --accent-foreground: 45 20% 90%;
-  --destructive: 0 62% 30%;
-  --destructive-foreground: 45 20% 90%;
-  --border: 20 8% 20%;
-  --input: 20 8% 20%;
-  --ring: 14 66% 54%;
+  --background: 220 20% 10%;
+  --foreground: 210 20% 95%;
+  --card: 220 20% 12%;
+  --card-foreground: 210 20% 95%;
+  --popover: 220 20% 12%;
+  --popover-foreground: 210 20% 95%;
+  --primary: 180 70% 40%;
+  --primary-foreground: 220 20% 10%;
+  --secondary: 220 15% 18%;
+  --secondary-foreground: 210 20% 95%;
+  --muted: 220 15% 20%;
+  --muted-foreground: 210 10% 70%;
+  --accent: 220 15% 18%;
+  --accent-foreground: 210 20% 95%;
+  --destructive: 0 62% 40%;
+  --destructive-foreground: 210 20% 95%;
+  --border: 220 15% 20%;
+  --input: 220 15% 20%;
+  --ring: 180 70% 40%;
 
   --button-outline: rgba(255,255,255, .10);
   --badge-outline: rgba(255,255,255, .05);
@@ -149,10 +149,10 @@
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
 
-  --chart-1: 14 66% 54%;
-  --chart-2: 45 29% 60%;
-  --chart-3: 15 3% 40%;
-  --chart-4: 42 11% 50%;
+  --chart-1: 180 70% 40%;
+  --chart-2: 210 20% 60%;
+  --chart-3: 220 20% 40%;
+  --chart-4: 210 10% 50%;
   --chart-5: 0 84% 60%;
 }
 
