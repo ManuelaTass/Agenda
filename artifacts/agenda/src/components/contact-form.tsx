@@ -2,9 +2,22 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useCreateContact, useUpdateContact, getListContactsQueryKey, getGetContactStatsQueryKey, getGetContactQueryKey } from "@workspace/api-client-react";
+import {
+  useCreateContact,
+  useUpdateContact,
+  getListContactsQueryKey,
+  getGetContactStatsQueryKey,
+  getGetContactQueryKey,
+} from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
@@ -20,11 +33,7 @@ type FormValues = z.infer<typeof formSchema>;
 
 interface ContactFormProps {
   contactId?: number;
-  initialData?: {
-    nome: string;
-    telefone: string;
-    email: string;
-  };
+  initialData?: { nome: string; telefone: string; email: string };
   onSuccess?: () => void;
   onCancel?: () => void;
 }
@@ -65,8 +74,7 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
             queryClient.invalidateQueries({ queryKey: getListContactsQueryKey() });
             queryClient.invalidateQueries({ queryKey: getGetContactStatsQueryKey() });
             queryClient.setQueryData(getGetContactQueryKey(contactId), updatedContact);
-
-            toast({ title: "Contato atualizado", className: "border-primary/20 bg-primary/5" });
+            toast({ title: "Contato atualizado" });
             onSuccess?.();
           },
           onError: () => {
@@ -81,8 +89,7 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
           onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: getListContactsQueryKey() });
             queryClient.invalidateQueries({ queryKey: getGetContactStatsQueryKey() });
-
-            toast({ title: "Contato adicionado", className: "border-primary/20 bg-primary/5" });
+            toast({ title: "Contato adicionado" });
             onSuccess?.();
           },
           onError: () => {
@@ -97,22 +104,22 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <FormField
           control={form.control}
           name="nome"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="font-semibold text-foreground/80">Nome Completo</FormLabel>
+              <FormLabel className="text-xs font-medium text-muted-foreground">Nome</FormLabel>
               <FormControl>
-                <Input 
-                  data-testid="input-nome" 
-                  placeholder="Ex: Maria Silva" 
-                  className="h-12 rounded-xl border-border/60 focus-visible:ring-primary/30 transition-all shadow-sm"
-                  {...field} 
+                <Input
+                  data-testid="input-nome"
+                  placeholder="Maria Silva"
+                  className="h-9 text-sm"
+                  {...field}
                 />
               </FormControl>
-              <FormMessage />
+              <FormMessage className="text-xs" />
             </FormItem>
           )}
         />
@@ -122,17 +129,17 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
           name="telefone"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="font-semibold text-foreground/80">Telefone</FormLabel>
+              <FormLabel className="text-xs font-medium text-muted-foreground">Telefone</FormLabel>
               <FormControl>
-                <Input 
-                  data-testid="input-telefone" 
-                  placeholder="Ex: (11) 99999-0000" 
-                  type="tel" 
-                  className="h-12 rounded-xl border-border/60 focus-visible:ring-primary/30 transition-all shadow-sm"
-                  {...field} 
+                <Input
+                  data-testid="input-telefone"
+                  placeholder="(11) 99999-0000"
+                  type="tel"
+                  className="h-9 text-sm"
+                  {...field}
                 />
               </FormControl>
-              <FormMessage />
+              <FormMessage className="text-xs" />
             </FormItem>
           )}
         />
@@ -142,41 +149,51 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="font-semibold text-foreground/80">E-mail <span className="font-normal text-muted-foreground">(Opcional)</span></FormLabel>
+              <FormLabel className="text-xs font-medium text-muted-foreground">
+                E-mail <span className="text-muted-foreground/60 font-normal">(opcional)</span>
+              </FormLabel>
               <FormControl>
-                <Input 
-                  data-testid="input-email" 
-                  placeholder="Ex: maria@exemplo.com" 
-                  type="email" 
-                  className="h-12 rounded-xl border-border/60 focus-visible:ring-primary/30 transition-all shadow-sm"
-                  {...field} 
+                <Input
+                  data-testid="input-email"
+                  placeholder="maria@exemplo.com"
+                  type="email"
+                  className="h-9 text-sm"
+                  {...field}
                 />
               </FormControl>
-              <FormMessage />
+              <FormMessage className="text-xs" />
             </FormItem>
           )}
         />
 
-        <div className="flex justify-end gap-3 pt-6 mt-2 border-t border-border/40">
+        <div className="flex justify-end gap-2 pt-3 border-t">
           {onCancel && (
-            <Button 
-              data-testid="button-cancelar" 
-              type="button" 
-              variant="outline" 
-              onClick={onCancel} 
+            <Button
+              data-testid="button-cancelar"
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onCancel}
               disabled={isPending}
-              className="rounded-full h-11 px-6 border-border/60 hover:bg-secondary"
+              className="h-8 text-sm"
             >
               Cancelar
             </Button>
           )}
-          <Button 
-            data-testid="button-salvar" 
-            type="submit" 
-            disabled={isPending} 
-            className="min-w-32 rounded-full h-11 px-8 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 shadow-lg shadow-primary/20 transition-all duration-300 font-semibold"
+          <Button
+            data-testid="button-salvar"
+            type="submit"
+            size="sm"
+            disabled={isPending}
+            className="h-8 text-sm min-w-20"
           >
-            {isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : isEditing ? "Salvar Alterações" : "Adicionar Contato"}
+            {isPending ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : isEditing ? (
+              "Salvar"
+            ) : (
+              "Adicionar"
+            )}
           </Button>
         </div>
       </form>
