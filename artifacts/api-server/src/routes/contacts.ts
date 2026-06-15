@@ -12,6 +12,14 @@ import {
 
 const router = Router();
 
+function serializeContact(c: typeof contactsTable.$inferSelect) {
+  return {
+    ...c,
+    createdAt: c.createdAt.toISOString(),
+    updatedAt: c.updatedAt.toISOString(),
+  };
+}
+
 router.get("/contacts", async (req, res) => {
   const parsed = ListContactsQueryParams.safeParse(req.query);
   if (!parsed.success) {
@@ -40,12 +48,7 @@ router.get("/contacts", async (req, res) => {
       .orderBy(contactsTable.nome);
   }
 
-  return res.json(
-    contacts.map((c) => ({
-      ...c,
-      createdAt: c.createdAt.toISOString(),
-    })),
-  );
+  return res.json(contacts.map(serializeContact));
 });
 
 router.post("/contacts", async (req, res) => {
@@ -59,22 +62,22 @@ router.post("/contacts", async (req, res) => {
     .values(parsed.data)
     .returning();
 
-  return res.status(201).json({
-    ...created,
-    createdAt: created.createdAt.toISOString(),
-  });
+  return res.status(201).json(serializeContact(created));
 });
 
 router.get("/contacts/stats", async (req, res) => {
   const allContacts = await db.select().from(contactsTable);
+
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
-  const recentCount = allContacts.filter(
-    (c) => c.createdAt >= sevenDaysAgo,
-  ).length;
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
 
-  return res.json({ total: allContacts.length, recentCount });
+  const recentCount = allContacts.filter((c) => c.createdAt >= sevenDaysAgo).length;
+  const todayCount = allContacts.filter((c) => c.createdAt >= todayStart).length;
+
+  return res.json({ total: allContacts.length, recentCount, todayCount });
 });
 
 router.get("/contacts/:id", async (req, res) => {
@@ -92,10 +95,7 @@ router.get("/contacts/:id", async (req, res) => {
     return res.status(404).json({ error: "Contact not found" });
   }
 
-  return res.json({
-    ...contact,
-    createdAt: contact.createdAt.toISOString(),
-  });
+  return res.json(serializeContact(contact));
 });
 
 router.patch("/contacts/:id", async (req, res) => {
@@ -121,10 +121,7 @@ router.patch("/contacts/:id", async (req, res) => {
     return res.status(404).json({ error: "Contact not found" });
   }
 
-  return res.json({
-    ...updated,
-    createdAt: updated.createdAt.toISOString(),
-  });
+  return res.json(serializeContact(updated));
 });
 
 router.get("/contacts/export", async (req, res) => {
@@ -142,19 +139,21 @@ router.get("/contacts/export", async (req, res) => {
   lines.push("  nome TEXT NOT NULL,");
   lines.push("  telefone TEXT NOT NULL,");
   lines.push("  email TEXT NOT NULL,");
-  lines.push("  created_at TIMESTAMP DEFAULT NOW() NOT NULL");
+  lines.push("  created_at TIMESTAMP DEFAULT NOW() NOT NULL,");
+  lines.push("  updated_at TIMESTAMP DEFAULT NOW() NOT NULL");
   lines.push(");");
   lines.push("");
 
   if (contacts.length > 0) {
-    lines.push("INSERT INTO contacts (id, nome, telefone, email, created_at) VALUES");
+    lines.push("INSERT INTO contacts (id, nome, telefone, email, created_at, updated_at) VALUES");
     const rows = contacts.map((c, i) => {
       const nome = c.nome.replace(/'/g, "''");
       const telefone = c.telefone.replace(/'/g, "''");
       const email = c.email.replace(/'/g, "''");
       const createdAt = c.createdAt.toISOString();
+      const updatedAt = c.updatedAt.toISOString();
       const comma = i < contacts.length - 1 ? "," : ";";
-      return `  (${c.id}, '${nome}', '${telefone}', '${email}', '${createdAt}')${comma}`;
+      return `  (${c.id}, '${nome}', '${telefone}', '${email}', '${createdAt}', '${updatedAt}')${comma}`;
     });
     lines.push(...rows);
     lines.push("");

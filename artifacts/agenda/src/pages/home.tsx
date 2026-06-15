@@ -94,7 +94,7 @@ export default function Home() {
               </span>
               <span className="text-border">·</span>
               <span>
-                <span data-testid="text-contatos-recentes" className="font-semibold text-foreground">{stats.recentCount}</span> recentes
+                <span data-testid="text-contatos-recentes" className="font-semibold text-foreground">{stats.todayCount}</span> adicionados hoje
               </span>
             </div>
           )}
@@ -135,10 +135,10 @@ export default function Home() {
                         data-testid={`button-contato-${contact.id}`}
                         onClick={() => setSelectedContactId(contact.id)}
                         className={cn(
-                          "w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors border-b border-border/40",
+                          "w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors border-b border-border/40 border-l-2",
                           isSelected
-                            ? "bg-primary/[0.07] border-l-2 border-l-primary"
-                            : "hover:bg-muted/50 border-l-2 border-l-transparent"
+                            ? "bg-primary/10 border-l-primary"
+                            : "hover:bg-muted/60 border-l-transparent"
                         )}
                       >
                         <div
@@ -150,7 +150,10 @@ export default function Home() {
                           {initials}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className={cn("text-sm font-medium truncate", isSelected ? "text-primary" : "text-foreground")}>
+                          <p className={cn(
+                            "text-sm truncate",
+                            isSelected ? "font-semibold text-primary" : "font-medium text-foreground"
+                          )}>
                             {contact.nome}
                           </p>
                           <p className="text-xs text-muted-foreground truncate">{contact.telefone}</p>
@@ -188,10 +191,30 @@ export default function Home() {
                 onClose={() => setSelectedContactId(null)}
               />
             </div>
+          ) : contacts && contacts.length === 0 && !search ? (
+            <div className="flex flex-col items-center justify-center flex-1 text-center gap-4 px-8">
+              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
+                <Users className="w-5 h-5 text-muted-foreground opacity-50" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-foreground mb-1">Nenhum contato cadastrado</p>
+                <p className="text-xs text-muted-foreground">Clique em "Novo Contato" para começar.</p>
+              </div>
+              <Button
+                data-testid="button-adicionar-primeiro"
+                size="sm"
+                variant="outline"
+                className="h-8 text-xs mt-1"
+                onClick={() => setIsAddOpen(true)}
+              >
+                <Plus className="w-3 h-3 mr-1.5" />
+                Novo Contato
+              </Button>
+            </div>
           ) : (
-            <div className="flex flex-col items-center justify-center flex-1 text-center text-muted-foreground gap-3">
-              <Users className="w-7 h-7 opacity-25" />
-              <p className="text-sm">Selecione um contato para ver os detalhes</p>
+            <div className="flex flex-col items-center justify-center flex-1 text-center text-muted-foreground gap-2">
+              <Users className="w-6 h-6 opacity-20" />
+              <p className="text-xs">Selecione um contato para ver os detalhes</p>
             </div>
           )}
         </main>

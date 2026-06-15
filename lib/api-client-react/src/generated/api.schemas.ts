@@ -15,6 +15,7 @@ export interface Contact {
   telefone: string;
   email: string;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface ContactInput {
@@ -37,6 +38,8 @@ export interface ContactStats {
   total: number;
   /** Contacts added in the last 7 days */
   recentCount: number;
+  /** Contacts added today */
+  todayCount: number;
 }
 
 export interface ErrorResponse {

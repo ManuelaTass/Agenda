@@ -10,4 +10,6 @@ export interface ContactStats {
   total: number;
   /** Contacts added in the last 7 days */
   recentCount: number;
+  /** Contacts added today */
+  todayCount: number;
 }

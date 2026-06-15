@@ -12,4 +12,5 @@ export interface Contact {
   telefone: string;
   email: string;
   createdAt: Date;
+  updatedAt: Date;
 }

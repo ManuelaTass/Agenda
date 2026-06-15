@@ -107,6 +107,10 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
     .substring(0, 2)
     .toUpperCase();
 
+  const createdDate = format(new Date(contact.createdAt), "d 'de' MMMM 'de' yyyy", { locale: ptBR });
+  const updatedDate = format(new Date(contact.updatedAt), "d 'de' MMMM 'de' yyyy", { locale: ptBR });
+  const wasUpdated = contact.updatedAt !== contact.createdAt;
+
   return (
     <div>
       {/* Avatar + name */}
@@ -121,8 +125,14 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
             <h2 className="text-xl font-semibold text-foreground leading-tight">{contact.nome}</h2>
             <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
               <CalendarDays className="w-3 h-3" />
-              Adicionado em {format(new Date(contact.createdAt), "d 'de' MMMM 'de' yyyy", { locale: ptBR })}
+              Adicionado em {createdDate}
             </p>
+            {wasUpdated && (
+              <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
+                <CalendarDays className="w-3 h-3 opacity-0" />
+                Atualizado em {updatedDate}
+              </p>
+            )}
           </div>
         </div>
 

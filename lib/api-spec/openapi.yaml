@@ -170,7 +170,7 @@ components:
 
     Contact:
       type: object
-      required: [id, nome, telefone, email, createdAt]
+      required: [id, nome, telefone, email, createdAt, updatedAt]
       properties:
         id:
           type: integer
@@ -181,6 +181,9 @@ components:
         email:
           type: string
         createdAt:
+          type: string
+          format: date-time
+        updatedAt:
           type: string
           format: date-time
 
@@ -213,13 +216,16 @@ components:
 
     ContactStats:
       type: object
-      required: [total, recentCount]
+      required: [total, recentCount, todayCount]
       properties:
         total:
           type: integer
         recentCount:
           type: integer
           description: Contacts added in the last 7 days
+        todayCount:
+          type: integer
+          description: Contacts added today
 
     ErrorResponse:
       type: object

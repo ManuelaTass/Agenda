@@ -8,9 +8,10 @@ export const contactsTable = pgTable("contacts", {
   telefone: text("telefone").notNull(),
   email: text("email").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull().$onUpdate(() => new Date()),
 });
 
-export const insertContactSchema = createInsertSchema(contactsTable).omit({ id: true, createdAt: true });
+export const insertContactSchema = createInsertSchema(contactsTable).omit({ id: true, createdAt: true, updatedAt: true });
 export const updateContactSchema = insertContactSchema.partial();
 
 export type InsertContact = z.infer<typeof insertContactSchema>;

@@ -29,7 +29,8 @@ export const ListContactsResponseItem = zod.object({
   "nome": zod.string(),
   "telefone": zod.string(),
   "email": zod.string(),
-  "createdAt": zod.coerce.date()
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
 })
 export const ListContactsResponse = zod.array(ListContactsResponseItem)
 
@@ -53,7 +54,8 @@ export const CreateContactBody = zod.object({
  */
 export const GetContactStatsResponse = zod.object({
   "total": zod.number(),
-  "recentCount": zod.number().describe('Contacts added in the last 7 days')
+  "recentCount": zod.number().describe('Contacts added in the last 7 days'),
+  "todayCount": zod.number().describe('Contacts added today')
 })
 
 
@@ -69,7 +71,8 @@ export const GetContactResponse = zod.object({
   "nome": zod.string(),
   "telefone": zod.string(),
   "email": zod.string(),
-  "createdAt": zod.coerce.date()
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
 })
 
 
@@ -95,7 +98,8 @@ export const UpdateContactResponse = zod.object({
   "nome": zod.string(),
   "telefone": zod.string(),
   "email": zod.string(),
-  "createdAt": zod.coerce.date()
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
 })
 
 
