@@ -22,6 +22,16 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
 export const AVATAR_CLASSES = [
+  "bg-indigo-500/20 text-indigo-300",
+  "bg-emerald-500/20 text-emerald-300",
+  "bg-amber-500/20 text-amber-300",
+  "bg-rose-500/20 text-rose-300",
+  "bg-sky-500/20 text-sky-300",
+  "bg-violet-500/20 text-violet-300",
+  "bg-teal-500/20 text-teal-300",
+];
+
+export const AVATAR_CLASSES_LIGHT = [
   "bg-indigo-100 text-indigo-700",
   "bg-emerald-100 text-emerald-700",
   "bg-amber-100 text-amber-800",
@@ -31,9 +41,9 @@ export const AVATAR_CLASSES = [
   "bg-teal-100 text-teal-700",
 ];
 
-export function getAvatarClass(name: string): string {
+export function getAvatarClass(name: string, dark = false): string {
   const idx = (name.charCodeAt(0) || 0) % AVATAR_CLASSES.length;
-  return AVATAR_CLASSES[idx];
+  return dark ? AVATAR_CLASSES[idx] : AVATAR_CLASSES_LIGHT[idx];
 }
 
 export default function Home() {
@@ -53,19 +63,116 @@ export default function Home() {
   });
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-background">
-      {/* Header */}
-      <header className="h-12 border-b bg-white flex items-center justify-between px-4 shrink-0">
-        <div className="flex items-center gap-2 text-foreground">
-          <BookOpen className="w-4 h-4 text-primary" strokeWidth={2.5} />
-          <span className="text-sm font-semibold tracking-tight">Agenda Telefônica</span>
+    <div className="h-screen flex overflow-hidden bg-white">
+      {/* Sidebar escuro */}
+      <aside className="w-64 lg:w-72 shrink-0 bg-slate-900 flex flex-col overflow-hidden">
+        {/* Logo / título */}
+        <div className="h-12 flex items-center gap-2.5 px-4 border-b border-slate-700/60 shrink-0">
+          <BookOpen className="w-4 h-4 text-indigo-400 shrink-0" strokeWidth={2.5} />
+          <span className="text-sm font-semibold text-white tracking-tight">Agenda Telefônica</span>
         </div>
-        <div className="flex items-center gap-2">
+
+        {/* Stats */}
+        {stats && (
+          <div className="px-4 py-2.5 border-b border-slate-700/60 flex items-center gap-3 text-xs text-slate-400">
+            <span>
+              <span data-testid="text-total-contatos" className="font-semibold text-slate-200">{stats.total}</span> contatos
+            </span>
+            <span className="text-slate-600">·</span>
+            <span>
+              <span data-testid="text-contatos-recentes" className="font-semibold text-slate-200">{stats.todayCount}</span> adicionados hoje
+            </span>
+          </div>
+        )}
+
+        {/* Busca */}
+        <div className="px-3 py-2.5 border-b border-slate-700/60 shrink-0">
+          <div className="relative">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500 pointer-events-none" />
+            <Input
+              data-testid="input-busca"
+              placeholder="Buscar contato..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-8 h-8 text-sm bg-slate-800 border-slate-700 text-slate-200 placeholder:text-slate-500 focus-visible:ring-1 focus-visible:ring-indigo-500 focus-visible:border-indigo-500 transition-colors"
+            />
+          </div>
+        </div>
+
+        {/* Lista de contatos */}
+        <div className="flex-1 overflow-y-auto">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-10">
+              <Loader2 className="w-4 h-4 animate-spin text-slate-500" />
+            </div>
+          ) : contacts && contacts.length > 0 ? (
+            <ul>
+              {contacts.map((contact) => {
+                const initials = contact.nome
+                  .split(" ")
+                  .map((n) => n[0])
+                  .join("")
+                  .substring(0, 2)
+                  .toUpperCase();
+                const isSelected = selectedContactId === contact.id;
+                return (
+                  <li key={contact.id}>
+                    <button
+                      data-testid={`button-contato-${contact.id}`}
+                      onClick={() => setSelectedContactId(contact.id)}
+                      className={cn(
+                        "w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors border-b border-slate-800 border-l-2",
+                        isSelected
+                          ? "bg-slate-800 border-l-indigo-400"
+                          : "hover:bg-slate-800/50 border-l-transparent"
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0",
+                          getAvatarClass(contact.nome, true)
+                        )}
+                      >
+                        {initials}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className={cn(
+                          "text-sm truncate",
+                          isSelected ? "font-semibold text-white" : "font-medium text-slate-300"
+                        )}>
+                          {contact.nome}
+                        </p>
+                        <p className="text-xs text-slate-500 truncate">{contact.telefone}</p>
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className="px-4 py-8 text-center">
+              <p className="text-xs text-slate-500 mb-2">
+                {search ? "Nenhum resultado." : "Nenhum contato cadastrado."}
+              </p>
+              {!search && (
+                <button
+                  onClick={() => setIsAddOpen(true)}
+                  className="text-xs text-indigo-400 hover:text-indigo-300 hover:underline underline-offset-2 transition-colors"
+                >
+                  Adicionar primeiro contato
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Botões no rodapé da sidebar */}
+        <div className="px-3 py-3 border-t border-slate-700/60 flex gap-2 shrink-0">
           <a
             data-testid="button-exportar-sql"
             href="/api/contacts/export"
             download="agenda_telefonica.sql"
-            className="inline-flex items-center gap-1.5 h-7 px-3 rounded text-xs font-medium text-muted-foreground border border-border hover:text-foreground hover:bg-muted transition-colors"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded text-xs font-medium text-slate-400 border border-slate-700 hover:text-slate-200 hover:border-slate-600 transition-colors"
           >
             <Download className="w-3 h-3" />
             Exportar .sql
@@ -73,154 +180,53 @@ export default function Home() {
           <Button
             data-testid="button-novo-contato"
             size="sm"
-            className="h-7 px-3 text-xs gap-1.5"
+            className="flex-1 h-8 text-xs gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white border-0"
             onClick={() => setIsAddOpen(true)}
           >
             <Plus className="w-3 h-3" />
             Novo Contato
           </Button>
         </div>
-      </header>
+      </aside>
 
-      {/* Body */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Sidebar */}
-        <aside className="w-64 lg:w-72 shrink-0 bg-white border-r flex flex-col overflow-hidden">
-          {/* Stats strip */}
-          {stats && (
-            <div className="px-4 py-2.5 border-b flex items-center gap-4 text-xs text-muted-foreground">
-              <span>
-                <span data-testid="text-total-contatos" className="font-semibold text-foreground">{stats.total}</span> contatos
-              </span>
-              <span className="text-border">·</span>
-              <span>
-                <span data-testid="text-contatos-recentes" className="font-semibold text-foreground">{stats.todayCount}</span> adicionados hoje
-              </span>
-            </div>
-          )}
-
-          {/* Search */}
-          <div className="px-3 py-2 border-b">
-            <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
-              <Input
-                data-testid="input-busca"
-                placeholder="Buscar contato..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-8 h-8 text-sm bg-muted/50 border-0 focus-visible:ring-1 focus-visible:ring-ring focus-visible:bg-white transition-colors"
-              />
-            </div>
+      {/* Painel de detalhes — desktop */}
+      <main className="hidden md:flex flex-1 overflow-y-auto flex-col bg-gray-50">
+        {selectedContactId ? (
+          <div className="max-w-lg mx-auto w-full py-10 px-8">
+            <ContactDetail
+              id={selectedContactId}
+              onClose={() => setSelectedContactId(null)}
+            />
           </div>
-
-          {/* Contact list */}
-          <div className="flex-1 overflow-y-auto">
-            {isLoading ? (
-              <div className="flex items-center justify-center py-10">
-                <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-              </div>
-            ) : contacts && contacts.length > 0 ? (
-              <ul>
-                {contacts.map((contact) => {
-                  const initials = contact.nome
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")
-                    .substring(0, 2)
-                    .toUpperCase();
-                  const isSelected = selectedContactId === contact.id;
-                  return (
-                    <li key={contact.id}>
-                      <button
-                        data-testid={`button-contato-${contact.id}`}
-                        onClick={() => setSelectedContactId(contact.id)}
-                        className={cn(
-                          "w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors border-b border-border/40 border-l-2",
-                          isSelected
-                            ? "bg-primary/10 border-l-primary"
-                            : "hover:bg-muted/60 border-l-transparent"
-                        )}
-                      >
-                        <div
-                          className={cn(
-                            "w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0",
-                            getAvatarClass(contact.nome)
-                          )}
-                        >
-                          {initials}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className={cn(
-                            "text-sm truncate",
-                            isSelected ? "font-semibold text-primary" : "font-medium text-foreground"
-                          )}>
-                            {contact.nome}
-                          </p>
-                          <p className="text-xs text-muted-foreground truncate">{contact.telefone}</p>
-                        </div>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <div className="px-4 py-10 text-center">
-                <p className="text-sm text-muted-foreground mb-2">
-                  {search ? "Nenhum resultado." : "Nenhum contato cadastrado."}
-                </p>
-                {!search && (
-                  <button
-                    data-testid="button-adicionar-primeiro"
-                    onClick={() => setIsAddOpen(true)}
-                    className="text-xs text-primary hover:underline underline-offset-2"
-                  >
-                    Adicionar primeiro contato
-                  </button>
-                )}
-              </div>
-            )}
+        ) : contacts && contacts.length === 0 && !search ? (
+          <div className="flex flex-col items-center justify-center flex-1 text-center gap-4 px-8">
+            <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center">
+              <Users className="w-5 h-5 text-slate-400" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-slate-800 mb-1">Nenhum contato cadastrado</p>
+              <p className="text-xs text-slate-500">Clique em "Novo Contato" para começar.</p>
+            </div>
+            <Button
+              data-testid="button-adicionar-primeiro"
+              size="sm"
+              variant="outline"
+              className="h-8 text-xs mt-1"
+              onClick={() => setIsAddOpen(true)}
+            >
+              <Plus className="w-3 h-3 mr-1.5" />
+              Novo Contato
+            </Button>
           </div>
-        </aside>
+        ) : (
+          <div className="flex flex-col items-center justify-center flex-1 text-center gap-2">
+            <Users className="w-6 h-6 text-slate-300" />
+            <p className="text-xs text-slate-400">Selecione um contato para ver os detalhes</p>
+          </div>
+        )}
+      </main>
 
-        {/* Detail panel — desktop */}
-        <main className="hidden md:flex flex-1 overflow-y-auto flex-col">
-          {selectedContactId ? (
-            <div className="max-w-lg mx-auto w-full py-10 px-8">
-              <ContactDetail
-                id={selectedContactId}
-                onClose={() => setSelectedContactId(null)}
-              />
-            </div>
-          ) : contacts && contacts.length === 0 && !search ? (
-            <div className="flex flex-col items-center justify-center flex-1 text-center gap-4 px-8">
-              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center">
-                <Users className="w-5 h-5 text-muted-foreground opacity-50" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-foreground mb-1">Nenhum contato cadastrado</p>
-                <p className="text-xs text-muted-foreground">Clique em "Novo Contato" para começar.</p>
-              </div>
-              <Button
-                data-testid="button-adicionar-primeiro"
-                size="sm"
-                variant="outline"
-                className="h-8 text-xs mt-1"
-                onClick={() => setIsAddOpen(true)}
-              >
-                <Plus className="w-3 h-3 mr-1.5" />
-                Novo Contato
-              </Button>
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center flex-1 text-center text-muted-foreground gap-2">
-              <Users className="w-6 h-6 opacity-20" />
-              <p className="text-xs">Selecione um contato para ver os detalhes</p>
-            </div>
-          )}
-        </main>
-      </div>
-
-      {/* Add Contact Dialog */}
+      {/* Dialog — Novo Contato */}
       <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -235,7 +241,7 @@ export default function Home() {
         </DialogContent>
       </Dialog>
 
-      {/* Mobile Sheet */}
+      {/* Sheet — Mobile */}
       <Sheet
         open={selectedContactId !== null && !!isMobile}
         onOpenChange={(open) => !open && setSelectedContactId(null)}
