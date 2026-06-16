@@ -7,6 +7,7 @@ export const contactsTable = pgTable("contacts", {
   nome: text("nome").notNull(),
   telefone: text("telefone").notNull(),
   email: text("email").notNull(),
+  notas: text("notas"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull().$onUpdate(() => new Date()),
 });

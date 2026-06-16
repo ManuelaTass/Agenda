@@ -180,6 +180,9 @@ components:
           type: string
         email:
           type: string
+        notas:
+          type: string
+          nullable: true
         createdAt:
           type: string
           format: date-time
@@ -200,6 +203,8 @@ components:
         email:
           type: string
           format: email
+        notas:
+          type: string
 
     ContactUpdate:
       type: object
@@ -213,6 +218,8 @@ components:
         email:
           type: string
           format: email
+        notas:
+          type: string
 
     ContactStats:
       type: object

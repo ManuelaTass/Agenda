@@ -12,4 +12,5 @@ export interface ContactUpdate {
   /** @minLength 1 */
   telefone?: string;
   email?: string;
+  notas?: string;
 }

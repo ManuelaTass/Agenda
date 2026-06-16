@@ -14,6 +14,7 @@ export interface Contact {
   nome: string;
   telefone: string;
   email: string;
+  notas?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -24,6 +25,7 @@ export interface ContactInput {
   /** @minLength 1 */
   telefone: string;
   email: string;
+  notas?: string;
 }
 
 export interface ContactUpdate {
@@ -32,6 +34,7 @@ export interface ContactUpdate {
   /** @minLength 1 */
   telefone?: string;
   email?: string;
+  notas?: string;
 }
 
 export interface ContactStats {

@@ -11,6 +11,7 @@ export interface Contact {
   nome: string;
   telefone: string;
   email: string;
+  notas?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

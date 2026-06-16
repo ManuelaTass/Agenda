@@ -29,6 +29,7 @@ export const ListContactsResponseItem = zod.object({
   "nome": zod.string(),
   "telefone": zod.string(),
   "email": zod.string(),
+  "notas": zod.string().nullish(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -45,7 +46,8 @@ export const ListContactsResponse = zod.array(ListContactsResponseItem)
 export const CreateContactBody = zod.object({
   "nome": zod.string().min(1),
   "telefone": zod.string().min(1),
-  "email": zod.string().email()
+  "email": zod.string().email(),
+  "notas": zod.string().optional()
 })
 
 
@@ -71,6 +73,7 @@ export const GetContactResponse = zod.object({
   "nome": zod.string(),
   "telefone": zod.string(),
   "email": zod.string(),
+  "notas": zod.string().nullish(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -90,7 +93,8 @@ export const UpdateContactParams = zod.object({
 export const UpdateContactBody = zod.object({
   "nome": zod.string().min(1).optional(),
   "telefone": zod.string().min(1).optional(),
-  "email": zod.string().email().optional()
+  "email": zod.string().email().optional(),
+  "notas": zod.string().optional()
 })
 
 export const UpdateContactResponse = zod.object({
@@ -98,6 +102,7 @@ export const UpdateContactResponse = zod.object({
   "nome": zod.string(),
   "telefone": zod.string(),
   "email": zod.string(),
+  "notas": zod.string().nullish(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
