@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   useListContacts,
   useGetContactStats,
@@ -62,6 +62,22 @@ export default function Home() {
     query: { queryKey: getGetContactStatsQueryKey() },
   });
 
+  const groupedContacts = useMemo(() => {
+    if (!contacts || contacts.length === 0) return {} as Record<string, typeof contacts>;
+    const groups: Record<string, typeof contacts> = {};
+    for (const contact of contacts) {
+      const letter = contact.nome[0]?.toUpperCase() || "#";
+      if (!groups[letter]) groups[letter] = [];
+      groups[letter].push(contact);
+    }
+    return groups;
+  }, [contacts]);
+
+  const sortedLetters = useMemo(
+    () => Object.keys(groupedContacts).sort(),
+    [groupedContacts]
+  );
+
   return (
     <div className="h-screen flex overflow-hidden bg-white">
       {/* Sidebar escuro */}
@@ -74,7 +90,7 @@ export default function Home() {
 
         {/* Stats */}
         {stats && (
-          <div className="px-4 py-2.5 border-b border-slate-700/60 flex items-center gap-3 text-xs text-slate-400">
+          <div className="px-4 py-2.5 border-b border-slate-700/60 flex items-center gap-3 text-xs text-slate-400 shrink-0">
             <span>
               <span data-testid="text-total-contatos" className="font-semibold text-slate-200">{stats.total}</span> contatos
             </span>
@@ -99,32 +115,38 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Lista de contatos */}
+        {/* Lista de contatos agrupada por letra */}
         <div className="flex-1 overflow-y-auto">
           {isLoading ? (
             <div className="flex items-center justify-center py-10">
               <Loader2 className="w-4 h-4 animate-spin text-slate-500" />
             </div>
           ) : contacts && contacts.length > 0 ? (
-            <ul>
-              {contacts.map((contact) => {
-                const initials = contact.nome
-                  .split(" ")
-                  .map((n) => n[0])
-                  .join("")
-                  .substring(0, 2)
-                  .toUpperCase();
-                const isSelected = selectedContactId === contact.id;
-                return (
-                  <li key={contact.id}>
+            sortedLetters.map((letter) => (
+              <div key={letter}>
+                {/* Cabeçalho da letra — sticky */}
+                <div className="px-3 py-1.5 text-[10px] font-bold text-slate-500 tracking-widest sticky top-0 bg-slate-900 z-10 select-none">
+                  {letter}
+                </div>
+
+                {groupedContacts[letter]?.map((contact) => {
+                  const initials = contact.nome
+                    .split(" ")
+                    .map((n) => n[0])
+                    .join("")
+                    .substring(0, 2)
+                    .toUpperCase();
+                  const isSelected = selectedContactId === contact.id;
+                  return (
                     <button
+                      key={contact.id}
                       data-testid={`button-contato-${contact.id}`}
                       onClick={() => setSelectedContactId(contact.id)}
                       className={cn(
                         "w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors border-b border-slate-800 border-l-2",
                         isSelected
                           ? "bg-slate-800 border-l-indigo-400"
-                          : "hover:bg-slate-800/50 border-l-transparent"
+                          : "hover:bg-slate-800/60 border-l-transparent"
                       )}
                     >
                       <div
@@ -145,14 +167,14 @@ export default function Home() {
                         <p className="text-xs text-slate-500 truncate">{contact.telefone}</p>
                       </div>
                     </button>
-                  </li>
-                );
-              })}
-            </ul>
+                  );
+                })}
+              </div>
+            ))
           ) : (
             <div className="px-4 py-8 text-center">
               <p className="text-xs text-slate-500 mb-2">
-                {search ? "Nenhum resultado." : "Nenhum contato cadastrado."}
+                {search ? "Nenhum resultado para a busca." : "Nenhum contato cadastrado."}
               </p>
               {!search && (
                 <button
@@ -171,7 +193,7 @@ export default function Home() {
           <a
             data-testid="button-exportar-sql"
             href="/api/contacts/export"
-            download="agenda_telefonica.sql"
+            download="banco.sql"
             className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded text-xs font-medium text-slate-400 border border-slate-700 hover:text-slate-200 hover:border-slate-600 transition-colors"
           >
             <Download className="w-3 h-3" />
@@ -200,21 +222,22 @@ export default function Home() {
           </div>
         ) : contacts && contacts.length === 0 && !search ? (
           <div className="flex flex-col items-center justify-center flex-1 text-center gap-4 px-8">
-            <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center">
-              <Users className="w-5 h-5 text-slate-400" />
+            <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center">
+              <Users className="w-6 h-6 text-slate-400" />
             </div>
             <div>
-              <p className="text-sm font-medium text-slate-800 mb-1">Nenhum contato cadastrado</p>
-              <p className="text-xs text-slate-500">Clique em "Novo Contato" para começar.</p>
+              <p className="text-sm font-semibold text-slate-800 mb-1">Nenhum contato cadastrado</p>
+              <p className="text-xs text-slate-500 max-w-xs">
+                Clique em "Novo Contato" para adicionar o primeiro contato à agenda.
+              </p>
             </div>
             <Button
               data-testid="button-adicionar-primeiro"
               size="sm"
-              variant="outline"
-              className="h-8 text-xs mt-1"
+              className="h-8 text-xs gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white"
               onClick={() => setIsAddOpen(true)}
             >
-              <Plus className="w-3 h-3 mr-1.5" />
+              <Plus className="w-3 h-3" />
               Novo Contato
             </Button>
           </div>

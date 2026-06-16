@@ -9,7 +9,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { ContactForm } from "./contact-form";
-import { Loader2, Mail, Phone, CalendarDays, Trash2, Pencil, ArrowLeft } from "lucide-react";
+import { Loader2, Mail, Phone, CalendarDays, Trash2, Pencil, ArrowLeft, Copy, Check } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
@@ -33,6 +33,7 @@ interface ContactDetailProps {
 
 export function ContactDetail({ id, onClose }: ContactDetailProps) {
   const [isEditing, setIsEditing] = useState(false);
+  const [copied, setCopied] = useState<"phone" | "email" | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -42,6 +43,13 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
 
   const deleteContact = useDeleteContact();
 
+  const copyToClipboard = (text: string, field: "phone" | "email") => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(field);
+      setTimeout(() => setCopied(null), 2000);
+    });
+  };
+
   const handleDelete = () => {
     deleteContact.mutate(
       { id },
@@ -49,7 +57,7 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getListContactsQueryKey() });
           queryClient.invalidateQueries({ queryKey: getGetContactStatsQueryKey() });
-          toast({ title: "Contato excluído" });
+          toast({ title: "Contato excluído com sucesso" });
           onClose?.();
         },
         onError: () => {
@@ -69,8 +77,8 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
 
   if (error || !contact) {
     return (
-      <div className="py-8 text-sm text-destructive">
-        Erro ao carregar contato.
+      <div className="py-8 text-sm text-destructive bg-destructive/5 rounded-md px-4 text-center">
+        Erro ao carregar contato. Tente novamente.
       </div>
     );
   }
@@ -80,10 +88,10 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
       <div>
         <button
           onClick={() => setIsEditing(false)}
-          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground mb-6 transition-colors"
+          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground mb-5 transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          Voltar
+          Voltar aos detalhes
         </button>
         <h2 className="text-sm font-semibold text-foreground mb-4">Editar Contato</h2>
         <ContactForm
@@ -108,16 +116,16 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
     .toUpperCase();
 
   const createdDate = format(new Date(contact.createdAt), "d 'de' MMMM 'de' yyyy", { locale: ptBR });
-  const updatedDate = format(new Date(contact.updatedAt), "d 'de' MMMM 'de' yyyy", { locale: ptBR });
+  const updatedDate = format(new Date(contact.updatedAt), "d 'de' MMMM 'de' yyyy 'às' HH:mm", { locale: ptBR });
   const wasUpdated = contact.updatedAt !== contact.createdAt;
 
   return (
     <div>
-      {/* Avatar + name */}
+      {/* Avatar + nome + ações */}
       <div className="flex items-start justify-between mb-8">
         <div className="flex items-center gap-4">
           <div
-            className={`w-14 h-14 rounded-full flex items-center justify-center text-lg font-semibold ${getAvatarClass(contact.nome)}`}
+            className={`w-14 h-14 rounded-full flex items-center justify-center text-lg font-semibold ${getAvatarClass(contact.nome, false)}`}
           >
             {initials}
           </div>
@@ -128,8 +136,7 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
               Adicionado em {createdDate}
             </p>
             {wasUpdated && (
-              <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
-                <CalendarDays className="w-3 h-3 opacity-0" />
+              <p className="text-xs text-muted-foreground mt-0.5 pl-4">
                 Atualizado em {updatedDate}
               </p>
             )}
@@ -142,6 +149,7 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
             variant="ghost"
             size="icon"
             className="h-8 w-8 text-muted-foreground hover:text-foreground"
+            title="Editar contato"
             onClick={() => setIsEditing(true)}
           >
             <Pencil className="w-3.5 h-3.5" />
@@ -155,6 +163,7 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
                 variant="ghost"
                 size="icon"
                 className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                title="Excluir contato"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span className="sr-only">Excluir</span>
@@ -164,7 +173,8 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
               <AlertDialogHeader>
                 <AlertDialogTitle className="text-base">Excluir contato?</AlertDialogTitle>
                 <AlertDialogDescription className="text-sm">
-                  <strong>{contact.nome}</strong> será removido permanentemente da agenda. Essa ação não pode ser desfeita.
+                  <strong>{contact.nome}</strong> será removido permanentemente da agenda.
+                  Essa ação não pode ser desfeita.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -174,7 +184,11 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
                   onClick={handleDelete}
                   className="text-sm h-8 bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 >
-                  {deleteContact.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Excluir"}
+                  {deleteContact.isPending ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    "Excluir"
+                  )}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -182,8 +196,9 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
         </div>
       </div>
 
-      {/* Contact info */}
+      {/* Informações de contato */}
       <div className="border rounded-md divide-y overflow-hidden bg-white">
+        {/* Telefone */}
         <div className="flex items-center gap-3 px-4 py-3">
           <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
           <div className="min-w-0 flex-1">
@@ -195,8 +210,20 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
               {contact.telefone}
             </a>
           </div>
+          <button
+            title="Copiar telefone"
+            onClick={() => copyToClipboard(contact.telefone, "phone")}
+            className="ml-auto shrink-0 p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+          >
+            {copied === "phone" ? (
+              <Check className="w-3.5 h-3.5 text-emerald-500" />
+            ) : (
+              <Copy className="w-3.5 h-3.5" />
+            )}
+          </button>
         </div>
 
+        {/* E-mail */}
         <div className="flex items-center gap-3 px-4 py-3">
           <Mail className="w-4 h-4 text-muted-foreground shrink-0" />
           <div className="min-w-0 flex-1">
@@ -212,6 +239,19 @@ export function ContactDetail({ id, onClose }: ContactDetailProps) {
               <span className="text-sm text-muted-foreground italic">Não informado</span>
             )}
           </div>
+          {contact.email && (
+            <button
+              title="Copiar e-mail"
+              onClick={() => copyToClipboard(contact.email!, "email")}
+              className="ml-auto shrink-0 p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            >
+              {copied === "email" ? (
+                <Check className="w-3.5 h-3.5 text-emerald-500" />
+              ) : (
+                <Copy className="w-3.5 h-3.5" />
+              )}
+            </button>
+          )}
         </div>
       </div>
     </div>

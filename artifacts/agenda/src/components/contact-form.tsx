@@ -26,7 +26,7 @@ import { useEffect } from "react";
 const formSchema = z.object({
   nome: z.string().min(1, "Nome é obrigatório"),
   telefone: z.string().min(1, "Telefone é obrigatório"),
-  email: z.string().email("E-mail inválido").or(z.literal("")).optional(),
+  email: z.string().min(1, "E-mail é obrigatório").email("E-mail inválido"),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -74,7 +74,7 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
             queryClient.invalidateQueries({ queryKey: getListContactsQueryKey() });
             queryClient.invalidateQueries({ queryKey: getGetContactStatsQueryKey() });
             queryClient.setQueryData(getGetContactQueryKey(contactId), updatedContact);
-            toast({ title: "Contato atualizado" });
+            toast({ title: "Contato atualizado com sucesso" });
             onSuccess?.();
           },
           onError: () => {
@@ -89,11 +89,11 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
           onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: getListContactsQueryKey() });
             queryClient.invalidateQueries({ queryKey: getGetContactStatsQueryKey() });
-            toast({ title: "Contato adicionado" });
+            toast({ title: "Contato cadastrado com sucesso" });
             onSuccess?.();
           },
           onError: () => {
-            toast({ title: "Erro ao adicionar contato", variant: "destructive" });
+            toast({ title: "Erro ao cadastrar contato", variant: "destructive" });
           },
         }
       );
@@ -110,11 +110,11 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
           name="nome"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-xs font-medium text-muted-foreground">Nome</FormLabel>
+              <FormLabel className="text-xs font-medium text-muted-foreground">Nome completo</FormLabel>
               <FormControl>
                 <Input
                   data-testid="input-nome"
-                  placeholder="Maria Silva"
+                  placeholder="Ex: Maria Silva"
                   className="h-9 text-sm"
                   {...field}
                 />
@@ -133,7 +133,7 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
               <FormControl>
                 <Input
                   data-testid="input-telefone"
-                  placeholder="(11) 99999-0000"
+                  placeholder="Ex: (11) 99999-0000"
                   type="tel"
                   className="h-9 text-sm"
                   {...field}
@@ -149,13 +149,11 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-xs font-medium text-muted-foreground">
-                E-mail <span className="text-muted-foreground/60 font-normal">(opcional)</span>
-              </FormLabel>
+              <FormLabel className="text-xs font-medium text-muted-foreground">E-mail</FormLabel>
               <FormControl>
                 <Input
                   data-testid="input-email"
-                  placeholder="maria@exemplo.com"
+                  placeholder="Ex: maria@exemplo.com"
                   type="email"
                   className="h-9 text-sm"
                   {...field}
@@ -185,14 +183,14 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
             type="submit"
             size="sm"
             disabled={isPending}
-            className="h-8 text-sm min-w-20"
+            className="h-8 text-sm min-w-20 bg-indigo-600 hover:bg-indigo-500 text-white border-0"
           >
             {isPending ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : isEditing ? (
-              "Salvar"
+              "Salvar alterações"
             ) : (
-              "Adicionar"
+              "Cadastrar"
             )}
           </Button>
         </div>
