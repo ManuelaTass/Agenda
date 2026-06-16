@@ -20,8 +20,8 @@ import {
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2 } from "lucide-react";
-import { useEffect } from "react";
+import { Loader2, AlertCircle } from "lucide-react";
+import { useState, useEffect } from "react";
 
 const formSchema = z.object({
   nome: z.string().min(1, "Nome é obrigatório"),
@@ -38,10 +38,24 @@ interface ContactFormProps {
   onCancel?: () => void;
 }
 
+function getDuplicateMessage(error: unknown): string | null {
+  if (
+    error &&
+    typeof error === "object" &&
+    "status" in error &&
+    (error as { status: number }).status === 409
+  ) {
+    const data = (error as { data?: { error?: string } }).data;
+    return data?.error ?? "Este contato já está cadastrado.";
+  }
+  return null;
+}
+
 export function ContactForm({ contactId, initialData, onSuccess, onCancel }: ContactFormProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const isEditing = !!contactId;
+  const [duplicateError, setDuplicateError] = useState<string | null>(null);
 
   const createContact = useCreateContact();
   const updateContact = useUpdateContact();
@@ -66,6 +80,8 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
   }, [initialData, form]);
 
   const onSubmit = (data: FormValues) => {
+    setDuplicateError(null);
+
     if (isEditing) {
       updateContact.mutate(
         { id: contactId, data },
@@ -77,8 +93,13 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
             toast({ title: "Contato atualizado com sucesso" });
             onSuccess?.();
           },
-          onError: () => {
-            toast({ title: "Erro ao atualizar contato", variant: "destructive" });
+          onError: (error) => {
+            const msg = getDuplicateMessage(error);
+            if (msg) {
+              setDuplicateError(msg);
+            } else {
+              toast({ title: "Erro ao atualizar contato", variant: "destructive" });
+            }
           },
         }
       );
@@ -92,8 +113,13 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
             toast({ title: "Contato cadastrado com sucesso" });
             onSuccess?.();
           },
-          onError: () => {
-            toast({ title: "Erro ao cadastrar contato", variant: "destructive" });
+          onError: (error) => {
+            const msg = getDuplicateMessage(error);
+            if (msg) {
+              setDuplicateError(msg);
+            } else {
+              toast({ title: "Erro ao cadastrar contato", variant: "destructive" });
+            }
           },
         }
       );
@@ -104,7 +130,19 @@ export function ContactForm({ contactId, initialData, onSuccess, onCancel }: Con
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="space-y-4"
+        onChange={() => duplicateError && setDuplicateError(null)}
+      >
+        {/* Aviso de duplicata */}
+        {duplicateError && (
+          <div className="flex items-start gap-2.5 rounded-md border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800">
+            <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-500" />
+            <span>{duplicateError}</span>
+          </div>
+        )}
+
         <FormField
           control={form.control}
           name="nome"

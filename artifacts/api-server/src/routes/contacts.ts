@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, contactsTable } from "@workspace/db";
-import { eq, ilike, or, desc, gte } from "drizzle-orm";
+import { eq, ilike, or, and, ne } from "drizzle-orm";
 import {
   ListContactsQueryParams,
   CreateContactBody,
@@ -57,6 +57,27 @@ router.post("/contacts", async (req, res) => {
     return res.status(400).json({ error: "Validation failed" });
   }
 
+  const [duplicate] = await db
+    .select()
+    .from(contactsTable)
+    .where(
+      or(
+        ilike(contactsTable.email, parsed.data.email),
+        eq(contactsTable.telefone, parsed.data.telefone),
+      ),
+    )
+    .limit(1);
+
+  if (duplicate) {
+    const field =
+      duplicate.email.toLowerCase() === parsed.data.email.toLowerCase()
+        ? "e-mail"
+        : "telefone";
+    return res.status(409).json({
+      error: `Este ${field} já está cadastrado para o contato "${duplicate.nome}".`,
+    });
+  }
+
   const [created] = await db
     .insert(contactsTable)
     .values(parsed.data)
@@ -109,6 +130,33 @@ router.patch("/contacts/:id", async (req, res) => {
   const bodyParsed = UpdateContactBody.safeParse(req.body);
   if (!bodyParsed.success) {
     return res.status(400).json({ error: "Validation failed" });
+  }
+
+  const dupConditions = [];
+  if (bodyParsed.data.email) {
+    dupConditions.push(ilike(contactsTable.email, bodyParsed.data.email));
+  }
+  if (bodyParsed.data.telefone) {
+    dupConditions.push(eq(contactsTable.telefone, bodyParsed.data.telefone));
+  }
+
+  if (dupConditions.length > 0) {
+    const [duplicate] = await db
+      .select()
+      .from(contactsTable)
+      .where(and(or(...dupConditions), ne(contactsTable.id, paramsParsed.data.id)))
+      .limit(1);
+
+    if (duplicate) {
+      const field =
+        bodyParsed.data.email &&
+        duplicate.email.toLowerCase() === bodyParsed.data.email.toLowerCase()
+          ? "e-mail"
+          : "telefone";
+      return res.status(409).json({
+        error: `Este ${field} já está cadastrado para o contato "${duplicate.nome}".`,
+      });
+    }
   }
 
   const [updated] = await db
