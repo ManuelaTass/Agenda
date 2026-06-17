@@ -263,4 +263,4 @@ O botão **Exportar .sql** na aplicação gera um arquivo com todos os contatos 
 
 ## Autor
 
-Desenvolvido como projeto acadêmico para PUC Goiás.
+Desenvolvido por Manuela Tassara
